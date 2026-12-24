@@ -66,7 +66,6 @@ export const messages = [
   ["Un juego de plataformas en línea para 2 a 4 personas. En cada ronda, colocáis plataformas y trampas antes de competir por entregar el paquete.", "Un joc de plataformes en línia per a 2 a 4 persones. A cada ronda, col·loqueu plataformes i trampes abans de competir per lliurar el paquet.", "An online platformer for 2 to 4 players. Each round, you place platforms and traps before racing to deliver the package."],
   ["Duelos de magia en 3D desde el navegador. Domina cuatro elementos para enfrentarte a cinco jefes o competir en partidas de 2 a 4 jugadores.", "Duels de màgia en 3D des del navegador. Domina quatre elements per enfrontar-te a cinc caps o competir en partides de 2 a 4 jugadors.", "3D magic duels in your browser. Master four elements to take on five bosses or compete in matches for 2 to 4 players."],
   ["Ver web promocional", "Visita el web promocional", "Visit promotional site"],
-  ["La arena de Coliseo del Sello al atardecer.", "L'arena de Coliseo del Sello al capvespre.", "The Coliseo del Sello arena at sunset."],
   ["Jugar a Salto Postal", "Juga a Salto Postal", "Play Salto Postal"],
   ["Ver código", "Veure el codi", "View source"],
   ["Apartados de Trayectoria", "Seccions de Trajectòria", "Journey sections"],

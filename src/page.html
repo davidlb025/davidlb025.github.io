@@ -332,9 +332,69 @@
                   </div>
                 </div>
                 <!-- visual-only:start -->
-                <div class="project-figure project-figure--coliseo">
-                  <img src="./media/proyectos/coliseo.jpg" width="1200" height="630" loading="lazy" decoding="async"
-                       alt="La arena de Coliseo del Sello al atardecer.">
+                <div class="project-figure project-figure--coliseo" aria-hidden="true">
+                  <svg class="roman-arena" viewBox="0 0 320 260" stroke-linejoin="round" stroke-width="1.25">
+                    <defs>
+                      <linearGradient id="arena-stone">
+                        <stop stop-color="var(--prism-cap)"/>
+                        <stop offset=".42" stop-color="var(--prism-near)"/>
+                        <stop offset="1" stop-color="var(--prism-far)"/>
+                      </linearGradient>
+                      <path id="arena-arch" d="M-9 0v-17a9 9 0 0 1 18 0V0Z"/>
+                      <g id="arena-arcade" fill="var(--project-surface)" stroke="var(--prism-rim)">
+                        <use href="#arena-arch" transform="matrix(0.223 0.398 0 1 -138.4 12.9)"/>
+                        <use href="#arena-arch" transform="matrix(0.434 0.368 0 1 -127.9 25.2)"/>
+                        <use href="#arena-arch" transform="matrix(0.623 0.319 0 1 -111.0 36.2)"/>
+                        <use href="#arena-arch" transform="matrix(0.782 0.255 0 1 -88.5 45.3)"/>
+                        <use href="#arena-arch" transform="matrix(0.901 0.177 0 1 -61.6 52.3)"/>
+                        <use href="#arena-arch" transform="matrix(0.975 0.091 0 1 -31.6 56.5)"/>
+                        <use href="#arena-arch" transform="matrix(1.000 -0.000 0 1 0.0 58.0)"/>
+                        <use href="#arena-arch" transform="matrix(0.975 -0.091 0 1 31.6 56.5)"/>
+                        <use href="#arena-arch" transform="matrix(0.901 -0.177 0 1 61.6 52.3)"/>
+                        <use href="#arena-arch" transform="matrix(0.782 -0.255 0 1 88.5 45.3)"/>
+                        <use href="#arena-arch" transform="matrix(0.623 -0.319 0 1 111.0 36.2)"/>
+                        <use href="#arena-arch" transform="matrix(0.434 -0.368 0 1 127.9 25.2)"/>
+                        <use href="#arena-arch" transform="matrix(0.223 -0.398 0 1 138.4 12.9)"/>
+                      </g>
+                      <path id="arena-ledge" d="M18 90a142 58 0 0 0 284 0v5a142 58 0 0 1-284 0Z" fill="var(--prism-cap)"/>
+                    </defs>
+                    <ellipse cx="160" cy="90" rx="142" ry="58" fill="var(--prism-cap)"/>
+                    <ellipse cx="160" cy="90" rx="132" ry="52" fill="var(--prism-far)"/>
+                    <clipPath id="arena-opening">
+                      <ellipse cx="160" cy="90" rx="132" ry="52"/>
+                    </clipPath>
+                    <g clip-path="url(#arena-opening)">
+                      <g fill="var(--project-surface-raised)">
+                        <use href="#arena-arch" transform="matrix(0.207 -0.357 0 .89 31.3 105.4)"/>
+                        <use href="#arena-arch" transform="matrix(0.404 -0.330 0 .89 41.1 94.4)"/>
+                        <use href="#arena-arch" transform="matrix(0.580 -0.286 0 .89 56.8 84.6)"/>
+                        <use href="#arena-arch" transform="matrix(0.727 -0.228 0 .89 77.7 76.3)"/>
+                        <use href="#arena-arch" transform="matrix(0.838 -0.159 0 .89 102.7 70.1)"/>
+                        <use href="#arena-arch" transform="matrix(0.907 -0.081 0 .89 130.6 66.3)"/>
+                        <use href="#arena-arch" transform="matrix(0.930 0.000 0 .89 160.0 65.0)"/>
+                        <use href="#arena-arch" transform="matrix(0.907 0.081 0 .89 189.4 66.3)"/>
+                        <use href="#arena-arch" transform="matrix(0.838 0.159 0 .89 217.3 70.1)"/>
+                        <use href="#arena-arch" transform="matrix(0.727 0.228 0 .89 242.3 76.3)"/>
+                        <use href="#arena-arch" transform="matrix(0.580 0.286 0 .89 263.2 84.6)"/>
+                        <use href="#arena-arch" transform="matrix(0.404 0.330 0 .89 278.9 94.4)"/>
+                        <use href="#arena-arch" transform="matrix(0.207 0.357 0 .89 288.7 105.4)"/>
+                      </g>
+                      <g fill="var(--prism-near)">
+                        <ellipse cx="160" cy="122" rx="133" ry="53"/>
+                        <ellipse cx="160" cy="128" rx="122" ry="48"/>
+                        <ellipse cx="160" cy="134" rx="111" ry="43"/>
+                        <ellipse cx="160" cy="140" rx="100" ry="38"/>
+                        <ellipse cx="160" cy="146" rx="89" ry="33" fill="var(--prism-far)"/>
+                      </g>
+                      <path d="M160 119l24 8-24 8-24-8Z" fill="var(--prism-cap)" stroke="currentColor"/>
+                    </g>
+                    <path d="M18 90a142 58 0 0 0 284 0v78a142 58 0 0 1-284 0Z" fill="url(#arena-stone)"/>
+                    <use href="#arena-arcade" x="160" y="124"/>
+                    <use href="#arena-arcade" x="160" y="162"/>
+                    <use href="#arena-ledge"/>
+                    <use href="#arena-ledge" y="37"/>
+                    <use href="#arena-ledge" y="75"/>
+                  </svg>
                 </div>
                 <!-- visual-only:end -->
               </article>

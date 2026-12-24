@@ -278,12 +278,10 @@
   mask-image: radial-gradient(ellipse at center, #000, transparent 80%);
 }
 .project-figure--circuit { overflow: visible; align-items: stretch; justify-items: stretch; }
-.project-figure--coliseo img {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
+.roman-arena {
+  inline-size: min(68%, 23rem);
+  stroke: var(--prism-rim);
+  filter: drop-shadow(0 14px 15px color-mix(in srgb, var(--prism-far) 45%, transparent));
 }
 .project-viewer .project-figure[inert] {
   pointer-events: none;
