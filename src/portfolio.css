@@ -278,6 +278,13 @@
   mask-image: radial-gradient(ellipse at center, #000, transparent 80%);
 }
 .project-figure--circuit { overflow: visible; align-items: stretch; justify-items: stretch; }
+.project-figure--coliseo img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
 .project-viewer .project-figure[inert] {
   pointer-events: none;
 }

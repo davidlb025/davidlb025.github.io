@@ -67,6 +67,7 @@ export function createConsoleData(source) {
 
   const dalogicLinks = ["dalogic", "repositorio"];
   const toolLinks = ["herramientas"];
+  const coliseoLinks = ["coliseo-del-sello"];
   const postalLinks = ["salto-postal", "codigo-salto-postal"];
   const volunteerLinks = ["escola", "troballes"];
   const contactLinks = ["correo", "telefono", "linkedin", "github"];
@@ -86,11 +87,15 @@ export function createConsoleData(source) {
         "caja-de-herramientas.txt": file(...read('[aria-labelledby="toolbox-title"] .project-copy')),
         "enlaces.txt": file(linkLines(toolLinks)),
       }, toolLinks),
+      "coliseo-del-sello": directory({
+        "coliseo-del-sello.txt": file(...read('[aria-labelledby="coliseo-title"] .project-copy')),
+        "enlaces.txt": file(linkLines(coliseoLinks)),
+      }, coliseoLinks),
       "salto-postal": directory({
         "salto-postal.txt": file(...read('[aria-labelledby="salto-postal-title"] .project-copy')),
         "enlaces.txt": file(linkLines(postalLinks)),
       }, postalLinks),
-    }, [...dalogicLinks, ...toolLinks, ...postalLinks]),
+    }, [...dalogicLinks, ...toolLinks, ...coliseoLinks, ...postalLinks]),
     trayectoria: directory({
       estudios: directory({ "formacion.txt": file(...read("#prism-studies")) }),
       trabajo: directory({ "disponibilidad.txt": file(...read("#prism-work")) }),

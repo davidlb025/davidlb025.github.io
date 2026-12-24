@@ -204,7 +204,8 @@ function makeLocalePage(locale, page, source) {
   let current = source.replace('<html lang="es"', `<html lang="${locale}"`)
     .replace(/<title>([^<]*)<\/title>/, (match, title) => `<title>${translateOutput(locale, title)}</title>`);
   if (locale !== "es") current = current.replaceAll('href="./favicon.svg"', 'href="../favicon.svg"')
-    .replaceAll('data-media="./media/', 'data-media="../media/');
+    .replaceAll('data-media="./media/', 'data-media="../media/')
+    .replaceAll('src="./media/', 'src="../media/');
   const localized = localizeMarkup(current, locale);
   return page === "consola.html"
     ? localized.replace('<a class="console-exit-hint"', `${languageNav(locale, page)}\n    <a class="console-exit-hint"`)
