@@ -16,6 +16,7 @@ let targetTheme = 0;
 let world;
 let request = 0;
 let previousTime = 0;
+let resizePending = false;
 let entry;
 let failed = false;
 let stageVisible = true;
@@ -60,7 +61,8 @@ function resize() {
   world.height = height;
   world.camera.aspect = width / Math.max(1, height);
   const ratio = Math.min(world.pixelRatio, Math.sqrt(world.pixelBudget / Math.max(1, width * height)));
-  world.renderer.setDrawingBufferSize(width, height, ratio);
+  world.bufferRatio = ratio;
+  resizePending = true;
 }
 
 function setArrival(arrived, opacity = 1) {
@@ -78,6 +80,7 @@ function pauseFrames() {
 }
 
 function stopSequence() {
+  root.removeAttribute("data-boot");
   const wasDescending = root.hasAttribute("data-descent");
   pauseFrames();
   root.removeAttribute("data-sequence");
@@ -118,6 +121,7 @@ function fallBack(error) {
   if (failed) return;
   failed = true;
   pauseFrames();
+  root.removeAttribute("data-boot");
   openPrerender({
     progress: world?.progress,
     phase: arrivedState ? "llegada" : entry ? "vuelo" : "",
@@ -184,7 +188,16 @@ function renderFrame(now) {
     return;
   }
   try {
+    // Resizing clears WebGL. Always repaint in the same animation callback.
+    if (resizePending) {
+      world.renderer.setDrawingBufferSize(world.width, world.height, world.bufferRatio);
+      resizePending = false;
+    }
     render(now);
+    if (root.hasAttribute("data-boot")) {
+      root.removeAttribute("data-boot");
+      frameMonitor.reset();
+    }
   } catch (error) {
     fallBack(error);
     return;
@@ -283,6 +296,7 @@ const {
   translate: text => translate(document.documentElement.lang, text),
 });
 if (linkedChapter) {
+  root.removeAttribute("data-boot");
   entry = { arrived: true };
   stageVisible = false;
 }

@@ -35,6 +35,11 @@ const { root, stage, reducedMotion, linkedChapter, skipButton, setArrival } = cr
   translate: text => translate(document.documentElement.lang, text),
 });
 
+function showFrame() {
+  root.removeAttribute("data-boot");
+  revealPrerender();
+}
+
 function watchLoading() {
   clearTimeout(timeout);
   if (!document.hidden) timeout = setTimeout(finish, 6500);
@@ -56,7 +61,7 @@ function finish() {
   video.removeAttribute("poster");
   video.load();
   syncBackground();
-  revealPrerender();
+  if (still.complete) showFrame();
 }
 
 function syncBackground() {
@@ -100,7 +105,7 @@ function updateScroll() {
   if (playing) {
     if (!video.seeking && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
       setArrival(false, arrivalOpacity(smoothstep(video.currentTime, 0, flightEnd), smoothstep));
-      revealPrerender();
+      showFrame();
     }
     if (!video.paused) scheduleScroll();
     return;
@@ -125,7 +130,7 @@ function updateScroll() {
   }
   if (!frameReady) return;
   clearTimeout(timeout);
-  revealPrerender();
+  showFrame();
   if (atEnd) finish();
 }
 
@@ -173,8 +178,8 @@ video.addEventListener("playing", () => {
 video.addEventListener("waiting", watchLoading);
 video.addEventListener("ended", finish);
 video.addEventListener("error", finish);
-still.addEventListener("load", () => { if (finished) revealPrerender(); });
-still.addEventListener("error", () => { if (finished) revealPrerender(); });
+still.addEventListener("load", () => { if (finished) showFrame(); });
+still.addEventListener("error", () => { if (finished) showFrame(); });
 background.addEventListener("playing", () => {
   if (!reducedMotion.matches) background.hidden = false;
 });
@@ -207,6 +212,7 @@ document.addEventListener("visibilitychange", () => {
   syncBackground();
 });
 
+if (linkedChapter || root.hasAttribute("data-prerender-loading")) root.removeAttribute("data-boot");
 if (reducedMotion.matches || linkedChapter || params.get("fase") === "llegada") {
   finished = true;
   setArrival(true);

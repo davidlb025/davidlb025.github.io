@@ -8,15 +8,24 @@ const atmosphere = /* glsl */ `
     return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
   }
 
+  // Eight corners share just two values per axis. Reuse both XY planes.
+  vec4 latticePlane(vec4 xy, vec4 sum, float z) {
+    return fract(xy * z * (sum + z));
+  }
+
   float noise3(vec3 p) {
     vec3 cell = floor(p);
     vec3 f = fract(p);
     f = f * f * (3.0 - 2.0 * f);
-    return mix(
-      mix(mix(hash(cell), hash(cell + vec3(1,0,0)), f.x),
-          mix(hash(cell + vec3(0,1,0)), hash(cell + vec3(1,1,0)), f.x), f.y),
-      mix(mix(hash(cell + vec3(0,0,1)), hash(cell + vec3(1,0,1)), f.x),
-          mix(hash(cell + vec3(0,1,1)), hash(cell + vec3(1,1,1)), f.x), f.y), f.z);
+    vec3 lo = fract(cell * 0.3183099 + vec3(0.13, 0.37, 0.51)) * 17.0;
+    vec3 hi = fract((cell + 1.0) * 0.3183099 + vec3(0.13, 0.37, 0.51)) * 17.0;
+    vec4 x = vec4(lo.x, hi.x, lo.x, hi.x);
+    vec4 y = vec4(lo.yy, hi.yy);
+    vec4 a = latticePlane(x * y, x + y, lo.z);
+    vec4 b = latticePlane(x * y, x + y, hi.z);
+    vec4 rows = mix(vec4(a.xz, b.xz), vec4(a.yw, b.yw), f.x);
+    vec2 planes = mix(rows.xz, rows.yw, f.y);
+    return mix(planes.x, planes.y, f.z);
   }
 
   vec3 sunDirection(float day) {
@@ -37,7 +46,7 @@ const atmosphere = /* glsl */ `
       * (pow(alignment, 6400.0) * 2.4 + pow(alignment, 310.0) * 0.33);
     float shaft = exp(-abs(ray.x - sun.x) * 165.0) * exp(-abs(ray.y - sun.y) * 6.0);
     color += (halo + vec3(0.06, 0.11, 0.22)) * shaft * (0.24 + 0.05 * day) * max(-ray.z, 0.0);
-    if (stars > 0.0) {
+    if (stars > 0.0 && day < 1.0) {
       float arc = ray.y - (0.20 + 0.12 * sin(ray.x * 3.3 + 1.0));
       float veil = exp(-abs(arc) * 24.0) * smoothstep(0.28, 0.80, noise3(ray * vec3(9.0, 8.0, 5.0) + 7.0));
       color += vec3(0.048, 0.022, 0.17) * veil * (1.0 - day);
@@ -118,15 +127,19 @@ const cloudFragment = /* glsl */ `
 
   float density(vec3 point) {
     float altitude = point.y;
+    if (altitude <= 13.0 || altitude >= 60.0) return 0.0;
     float envelope = smoothstep(13.0, 25.0, altitude) * (1.0 - smoothstep(48.0, 60.0, altitude));
     vec3 p = (point + vec3(time * 0.25, 0.0, 0.0)) * vec3(0.036, 0.069, 0.034);
     float shape = noise3(p) * 0.53;
     shape += noise3(p * 2.23 + 12.0) * 0.25;
-    shape += noise3(p * 4.37 - 8.0) * 0.15;
-    shape += noise3(p * 8.51 + 5.0) * 0.07;
     float corridor = 1.0 - exp(-abs(point.x) * 0.096);
     float front = noise3(p * 0.43 + vec3(0.0, 6.0, 2.0));
     float threshold = mix(0.52, 0.43, corridor) + (0.48 - front) * 0.24;
+    // The remaining octaves cannot contribute more than their weights.
+    if (shape + 0.22001 < threshold) return 0.0;
+    shape += noise3(p * 4.37 - 8.0) * 0.15;
+    if (shape + 0.07001 < threshold) return 0.0;
+    shape += noise3(p * 8.51 + 5.0) * 0.07;
     return max(0.0, shape - threshold) * 0.69 * envelope;
   }
 
@@ -329,6 +342,8 @@ function makeTerrainInstances(geometry, material, random, lowPower) {
 
   const mountain = new THREE.InstancedMesh(geometry, material, crystals.length);
   const reflectedMountain = new THREE.InstancedMesh(geometry, material, crystals.length);
+  // Both passes use identical instance transforms, including during impacts.
+  reflectedMountain.instanceMatrix = mountain.instanceMatrix;
   reflectedMountain.scale.y = -1;
   const transform = new THREE.Object3D();
   const originalMatrices = [];
@@ -339,7 +354,6 @@ function makeTerrainInstances(geometry, material, random, lowPower) {
     transform.updateMatrix();
     originalMatrices.push(transform.matrix.clone());
     mountain.setMatrixAt(i, transform.matrix);
-    reflectedMountain.setMatrixAt(i, transform.matrix);
   });
   return { mountain, reflectedMountain, originalMatrices };
 }
@@ -428,6 +442,7 @@ export function createLandscape(scene, { lowPower = false } = {}) {
   const terrainImpacts = new Map();
   const flyingImpacts = new Map();
   const { mountain, reflectedMountain, originalMatrices } = makeTerrainInstances(crystalGeometry, crystalMaterial, random, lowPower);
+  mountain.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   const flying = makeFlyingInstances(shardGeometry, crystalMaterial, random, lowPower, flyingImpacts);
   const matrix = new THREE.Matrix4();
   const center = new THREE.Vector3();
@@ -451,10 +466,9 @@ export function createLandscape(scene, { lowPower = false } = {}) {
           if (impact.settled) terrainImpacts.delete(index);
           else matrix.setPosition(center.setFromMatrixPosition(matrix).add(offset));
           mountain.setMatrixAt(index, matrix);
-          reflectedMountain.setMatrixAt(index, matrix);
+          mountain.instanceMatrix.addUpdateRange(index * 16, 16);
         }
         mountain.instanceMatrix.needsUpdate = true;
-        reflectedMountain.instanceMatrix.needsUpdate = true;
       }
     },
     pushCrystal(raycaster, time) {

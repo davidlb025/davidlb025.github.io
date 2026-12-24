@@ -68,6 +68,18 @@ if (new URLSearchParams(location.search).get("carga") === "1") {
 }
 </script>`;
 
+const firstPaint = `<style>html[data-boot] body{opacity:0}</style><script>
+(() => {
+  const root = document.documentElement;
+  try {
+    if (localStorage.getItem("portfolio-dlb-tema") === "dia") root.dataset.theme = "dia";
+  } catch {}
+  root.dataset.boot = "";
+  // Fail open if the inline application fails to initialize.
+  window.addEventListener("load", () => setTimeout(() => root.removeAttribute("data-boot"), 8000), { once: true });
+})();
+</script>`;
+
 const reducedMotionRedirect = `<script>
 (() => {
   const preference = matchMedia("(prefers-reduced-motion: reduce)");
@@ -90,7 +102,7 @@ function makeVisualPage({ highContrast = false, recorded = false } = {}) {
     .replace('content="#080e28"', 'content="#000000"')
     .replace("<title>David López Borrego</title>", "<title>David López Borrego · Alto contraste</title>")
     .replace(/<!-- console-launch:start -->[\s\S]*?<!-- console-launch:end -->/, "") : template;
-  if (!highContrast && !recorded) source = source.replace("</head>", `${reducedMotionRedirect}\n</head>`);
+  if (!highContrast) source = source.replace("</head>", `${firstPaint}${recorded ? "" : reducedMotionRedirect}\n</head>`);
   if (recorded) {
     source = source
       .replace(' data-theme="noche"', ' data-theme="noche" data-prerender')
