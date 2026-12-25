@@ -9,10 +9,15 @@ export function flightTime(progress) {
   return flightEnd * (.5 - Math.sin(Math.asin(1 - 2 * progress) / 3));
 }
 
-export function arrivalOpacity(progress, smoothstep) {
+export function arrivalOpacity(progress) {
   return smoothstep(progress, .923, .989);
 }
 
-export function portalOpacity(progress, smoothstep) {
+export function smoothstep(value, start, end) {
+  const t = Math.max(0, Math.min(1, (value - start) / (end - start)));
+  return t * t * (3 - 2 * t);
+}
+
+export function portalOpacity(progress) {
   return smoothstep(progress, .792, .858) * (1 - smoothstep(progress, .858, .915)) * .58;
 }

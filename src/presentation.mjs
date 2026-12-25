@@ -1,3 +1,4 @@
+import { portalOpacity } from "./prerender-timeline.mjs";
 import { createNavigation } from "./navigation.mjs";
 import { createPortfolioContent } from "./portfolio.mjs";
 import { createAccessibility } from "./accessibility.mjs";
@@ -10,6 +11,9 @@ export function createPresentation({ onTheme, onSkipContent, translate = value =
   const heading = document.querySelector("#nombre");
   const themeButton = document.querySelector(".theme");
   const skipButton = document.querySelector(".skip-intro");
+  const prologue = stage.querySelector(".prologue");
+  const launch = prologue.querySelector(".launch-flight");
+  const directProjects = prologue.querySelector(".direct-projects");
   const contentDown = document.querySelector(".content-down");
   const skipContent = document.querySelector(".skip-content");
   const storyHeading = document.querySelector("#story-title");
@@ -34,6 +38,36 @@ export function createPresentation({ onTheme, onSkipContent, translate = value =
     onTheme(theme);
   }
 
+  // Match the projected camera position in both the live and recorded flight.
+  let lastDeparture;
+  let lastFlash;
+  function setFlightProgress(progress) {
+    const flash = Math.round(portalOpacity(progress) * 1000) / 1000;
+    if (flash !== lastFlash) {
+      lastFlash = flash;
+      portalLight.style.opacity = flash;
+      portalLight.style.setProperty("--crossing", Math.min(1, Math.max(0, (progress - .792) / .123)));
+    }
+    const departure = Math.min(1, progress / .14);
+    if (lastDeparture === departure) return;
+    lastDeparture = departure;
+    prologue.style.setProperty("--departure", departure.toFixed(3));
+    const passed = departure >= .8;
+    if (passed && prologue.contains(document.activeElement)) skipButton.focus({ preventScroll: true });
+    prologue.inert = passed;
+    prologue.hidden = departure === 1;
+  }
+
+  directProjects.addEventListener("click", event => {
+    if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    skipButton.click();
+    const projects = document.querySelector("#proyectos");
+    try { history.pushState(history.state, "", directProjects.hash); } catch { location.hash = directProjects.hash; }
+    projects.scrollIntoView({ behavior: "instant" });
+    projects.querySelector("h2").focus({ preventScroll: true });
+  });
+
   function setArrival(arrived, opacity = 1, focusHeading = false) {
     const changed = arrived !== arrivedBefore;
     const active = changed ? document.activeElement : null;
@@ -46,6 +80,7 @@ export function createPresentation({ onTheme, onSkipContent, translate = value =
       }
       paintedOpacity = opacity;
       identity.style.opacity = opacity;
+      identity.style.setProperty("--arrival", opacity.toFixed(3));
       portfolioNav.style.opacity = opacity;
     }
     if (!changed) return;
@@ -53,7 +88,10 @@ export function createPresentation({ onTheme, onSkipContent, translate = value =
     identity.inert = !arrived;
     portfolioNav.inert = !arrived;
     root.toggleAttribute("data-portfolio", arrived);
-    if (arrived) navigation.measure();
+    if (arrived) {
+      setFlightProgress(1);
+      navigation.measure();
+    }
     if (arrived && focusHeading && (active === document.body || active === orbTarget || active === skipButton)) {
       heading.focus({ preventScroll: true });
     }
@@ -92,5 +130,5 @@ export function createPresentation({ onTheme, onSkipContent, translate = value =
   setTheme(Number(storedTheme === "dia"));
   if (linkedChapter) requestAnimationFrame(() => linkedChapter.scrollIntoView({ behavior: "instant" }));
 
-  return { root, stage, themeButton, skipButton, orbTarget, portalLight, heading, reducedMotion, navigation, linkedChapter, setArrival };
+  return { launch, setFlightProgress, root, stage, themeButton, skipButton, orbTarget, heading, reducedMotion, navigation, linkedChapter, setArrival };
 }

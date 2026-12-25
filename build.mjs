@@ -60,14 +60,15 @@ const loadingOverlay = `<div class="prerender-loading" hidden>
       </svg>
       <span class="prerender-loading-value" aria-hidden="true">25%</span>
     </div>
+    <span class="prerender-loading-status" role="status" aria-live="polite" aria-atomic="true"><span class="prerender-loading-status-label">Cargando la versión prerenderizada</span>: 25%</span>
   </div>`;
 const loadingOnArrival = `<script>
 if (new URLSearchParams(location.search).get("carga") === "1") {
-  document.querySelector(".prerender-loading").hidden = false;
+  const overlay = document.querySelector(".prerender-loading");
+  if (overlay) overlay.hidden = false;
   document.documentElement.dataset.prerenderLoading = "";
 }
 </script>`;
-
 const firstPaint = `<style>html[data-boot] body{opacity:0}</style><script>
 (() => {
   const root = document.documentElement;
@@ -96,37 +97,71 @@ const reducedMotionRedirect = `<script>
 })();
 </script>`;
 
-function makeVisualPage({ highContrast = false, recorded = false } = {}) {
-  let source = highContrast ? template
-    .replace(' data-theme="noche"', ' data-high-contrast')
-    .replace('content="#080e28"', 'content="#000000"')
-    .replace("<title>David López Borrego</title>", "<title>David López Borrego · Alto contraste</title>")
-    .replace(/<!-- console-launch:start -->[\s\S]*?<!-- console-launch:end -->/, "") : template;
-  if (!highContrast) source = source.replace("</head>", `${firstPaint}${recorded ? "" : reducedMotionRedirect}\n</head>`);
-  if (recorded) {
-    source = source
-      .replace(' data-theme="noche"', ' data-theme="noche" data-prerender')
-      .replace("<title>David López Borrego</title>", "<title>David López Borrego · Versión prerenderizada</title>")
-      .replace('aria-description="Reproduce automáticamente el recorrido restante"', 'aria-description="Reproduce el vuelo completo"')
-      .replace(/\n\s*<button class="orb-target"[^>]*><\/button>/, "")
-      .replace('<canvas class="world" aria-hidden="true"></canvas>', `<img class="prerender-still" data-media="./media/prerender/" alt="">
-      <video class="prerender-background" muted playsinline loop preload="none" aria-hidden="true" disablepictureinpicture hidden></video>
-      <video class="prerender-video" muted playsinline preload="auto" aria-hidden="true" disablepictureinpicture hidden></video>`);
+function replaceExactlyOnce(source, marker, replacement, label = marker) {
+  const index = source.indexOf(marker);
+  if (index < 0 || source.indexOf(marker, index + marker.length) !== -1) {
+    throw new Error(`Expected exactly one ${label} marker in src/page.html.`);
   }
-  if (!highContrast) source = source.replace("<body>", `<body>\n  ${loadingOverlay}${recorded ? loadingOnArrival : ""}`);
+  return source.slice(0, index) + replacement + source.slice(index + marker.length);
+}
+
+function replaceMatchExactlyOnce(source, pattern, replacement, label) {
+  const flags = pattern.flags.replaceAll("g", "");
+  const count = [...source.matchAll(new RegExp(pattern.source, flags + "g"))].length;
+  if (count !== 1) throw new Error(`Expected exactly one ${label} marker in src/page.html.`);
+  return source.replace(pattern, replacement);
+}
+
+function replaceMarkerPair(source, startMarker, endMarker, replacement, label) {
+  if (source.split(startMarker).length !== 2 || source.split(endMarker).length !== 2) {
+    throw new Error(`Expected exactly one ${label} marker pair in src/page.html.`);
+  }
+  const start = source.indexOf(startMarker);
+  const contentStart = start + startMarker.length;
+  const end = source.indexOf(endMarker, contentStart);
+  if (end < contentStart) throw new Error(`Invalid ${label} marker order in src/page.html.`);
+  const content = replacement === null ? source.slice(contentStart, end) : replacement;
+  return source.slice(0, start) + content + source.slice(end + endMarker.length);
+}
+
+function makeVisualPage({ highContrast = false, recorded = false } = {}) {
+  const initialTemplate = !highContrast
+    ? template.replace("</head>", `${firstPaint}${recorded ? "" : reducedMotionRedirect}\n</head>`)
+    : template;
+  let source = replaceExactlyOnce(initialTemplate, "<!-- PAGE_TITLE_SUFFIX -->",
+    highContrast ? " · Alto contraste" : recorded ? " · Versión prerenderizada" : "", "page title");
+  if (highContrast) {
+    source = replaceExactlyOnce(source, ' data-theme="noche"', " data-high-contrast", "high-contrast theme");
+    source = replaceExactlyOnce(source, 'content="#080e28"', 'content="#000000"', "high-contrast theme color");
+    source = replaceMatchExactlyOnce(source, /<!-- console-launch:start -->[\s\S]*?<!-- console-launch:end -->/, "", "console launcher");
+  }
+  if (recorded) {
+    source = replaceExactlyOnce(source, ' data-theme="noche"', ' data-theme="noche" data-prerender', "prerender theme");
+    source = replaceMarkerPair(source, "<!-- PRERENDER_ORB_TARGET_START -->", "<!-- PRERENDER_ORB_TARGET_END -->", "", "orb target");
+  } else {
+    source = replaceMarkerPair(source, "<!-- PRERENDER_ORB_TARGET_START -->", "<!-- PRERENDER_ORB_TARGET_END -->", null, "orb target");
+  }
+  source = replaceExactlyOnce(source, "<!-- SCENE_RENDERER -->", recorded ? `<img class="prerender-still" data-media="./media/prerender/" alt="">
+      <video class="prerender-background" muted playsinline loop preload="none" aria-hidden="true" disablepictureinpicture hidden></video>
+      <video class="prerender-video" muted playsinline preload="auto" aria-hidden="true" disablepictureinpicture hidden></video>` :
+    '<canvas class="world" aria-hidden="true"></canvas>', "scene renderer");
+  source = replaceExactlyOnce(source, "<!-- LOADING_OVERLAY -->", highContrast ? "" : `${loadingOverlay}${recorded ? loadingOnArrival : ""}`, "loading overlay");
   const applicableLicenses = highContrast || recorded ? licenses.slice(0, 2) : licenses;
-  return source
-    .replace(/<!-- (?:visual-only:(?:start|end)|console-launch:(?:start|end)|TEXT-NAVIGATION|TEXT-AND) -->/g, "")
-    .replace("<!-- CONTRAST-BANNER -->", highContrast ? contrastBanner : "")
-    .replace("ACCESSIBILITY_VIEW_URL", highContrast ? "./index.html" : "./contraste.html")
-    .replace("ACCESSIBILITY_VIEW_NAME", highContrast ? "Versión estándar" : "Versión de alto contraste")
-    .replace("ACCESSIBILITY_VIEW_LABEL", highContrast ? "Estándar" : "Alto contraste")
-    .replace("PRERENDER_VIEW_URL", recorded ? "./index.html?animacion=3d" : "./prerender.html")
-    .replace("PRERENDER_VIEW_NAME", recorded ? "Versión 3D en tiempo real" : "Versión prerenderizada")
-    .replace("PRERENDER_VIEW_LABEL", recorded ? "3D en tiempo real" : "Versión prerenderizada")
-    .replace("/* STYLES */", () => highContrast ? styles : styles + consoleNavigation)
-    .replace("/* SCENE */", () => highContrast ? contrast : recorded ? prerender : scene)
-    .replace("</head>", () => "<!--\n" + applicableLicenses.map(license => license.trim()).join("\n\n") + "\n-->\n</head>");
+  source = source.replace(/<!-- (?:visual-only:(?:start|end)|console-launch:(?:start|end)|TEXT-NAVIGATION|TEXT-AND) -->/g, "");
+  source = replaceExactlyOnce(source, "<!-- CONTRAST-BANNER -->", highContrast ? contrastBanner : "", "contrast banner");
+  source = replaceExactlyOnce(source, "ACCESSIBILITY_VIEW_URL", highContrast ? "./index.html" : "./contraste.html", "accessibility URL");
+  source = replaceExactlyOnce(source, "ACCESSIBILITY_VIEW_NAME", highContrast ? "Versión estándar" : "Versión de alto contraste", "accessibility name");
+  source = replaceExactlyOnce(source, "ACCESSIBILITY_VIEW_LABEL", highContrast ? "Estándar" : "Alto contraste", "accessibility label");
+  source = replaceExactlyOnce(source, "PRERENDER_VIEW_URL", recorded ? "./index.html?animacion=3d" : "./prerender.html", "prerender URL");
+  source = replaceExactlyOnce(source, "PRERENDER_VIEW_NAME", recorded ? "Versión 3D en tiempo real" : "Versión prerenderizada", "prerender name");
+  source = replaceExactlyOnce(source, "PRERENDER_VIEW_LABEL", recorded ? "3D en tiempo real" : "Versión prerenderizada", "prerender label");
+  source = replaceExactlyOnce(source, "/* STYLES */", highContrast ? styles : styles + consoleNavigation, "styles");
+  source = replaceExactlyOnce(source, "/* SCENE */", highContrast ? contrast : recorded ? prerender : scene, "scene script");
+  source = replaceExactlyOnce(source, "</head>", "<!--\n" + applicableLicenses.map(license => license.trim()).join("\n\n") + "\n-->\n</head>", "head end");
+  if (/<!-- (?:visual-only:|console-launch:)|ACCESSIBILITY_VIEW_|PRERENDER_VIEW_|\/\* (?:STYLES|SCENE) \*\//.test(source)) {
+    throw new Error("Quedaron marcadores de plantilla sin procesar en una página visual.");
+  }
+  return source;
 }
 
 const textNavigation = '<header><p><a href="./index.html">Abrir la versión animada</a> · <a href="./prerender.html">Versión prerenderizada</a> · <a href="./contraste.html">Versión de alto contraste</a></p></header>';
@@ -148,18 +183,20 @@ const textAnd = `<section aria-labelledby="text-and-title">
 </section>`;
 
 function makeTextPage(source) {
-  const text = source.replace(/(?:^[\t ]*)?<!-- visual-only:start -->[\s\S]*?<!-- visual-only:end -->(?:[\t ]*\r?\n)?/gm, "");
+  let text = source.replace(/(?:^[\t ]*)?<!-- visual-only:start -->[\s\S]*?<!-- visual-only:end -->(?:[\t ]*\r?\n)?/gm, "");
   if (text.includes("<!-- visual-only:") || !text.includes("<!-- TEXT-NAVIGATION -->") || !text.includes("<!-- TEXT-AND -->")) {
     throw new Error("Revisa los marcadores visual-only, TEXT-NAVIGATION y TEXT-AND en src/page.html.");
   }
-  return text
+  text = replaceExactlyOnce(text, "<!-- PAGE_TITLE_SUFFIX -->", " · Versión de solo texto", "text page title");
+  text = replaceExactlyOnce(text, "<!-- LOADING_OVERLAY -->", "", "text page loading overlay");
+  text = text
     .replace(/<(style|script|svg|canvas)\b[^>]*>[\s\S]*?<\/\1>/gi, "")
     .replace(/<(span|div)\b[^>]*\baria-hidden="true"[^>]*>[^<]*<\/\1>/gi, "")
-    .replace(/^[\t ]*<meta name="theme-color"[^>]*>\r?\n/m, "")
-    .replace(' data-theme="noche"', "")
-    .replace(/<title>[^<]*<\/title>/, "<title>David López Borrego · Versión de solo texto</title>")
-    .replace("<!-- TEXT-NAVIGATION -->", textNavigation)
-    .replace(/^([\t ]*)<!-- TEXT-AND -->/m, (_, indent) => indent + textAnd.replaceAll("\n", "\n" + indent));
+    .replace(/^[\t ]*<meta name="theme-color"[^>]*>\r?\n/m, "");
+  text = replaceExactlyOnce(text, ' data-theme="noche"', "", "text page theme");
+  text = replaceExactlyOnce(text, "<!-- TEXT-NAVIGATION -->", textNavigation, "text navigation");
+  return replaceMatchExactlyOnce(text, /^([\t ]*)<!-- TEXT-AND -->/m,
+    (_, indent) => indent + textAnd.replaceAll("\n", "\n" + indent), "TEXT-AND");
 }
 
 const textPage = makeTextPage(template);
@@ -200,7 +237,7 @@ function languageNav(locale, page) {
   ];
   const label = { es: "Idioma", ca: "Idioma", en: "Language" }[locale];
   return `<nav class="language-switcher" aria-label="${label}">${links.map(([code, name, href]) =>
-    `<a lang="${code}" hreflang="${code}" href="${href}"${code === locale ? ' aria-current="page"' : ""} data-keep-section>${name}</a>`).join("")}</nav>`;
+    `<a lang="${code}" hreflang="${code}" href="${href}"${code === locale ? ' aria-current="page"' : ""} data-keep-section aria-label="${name}" title="${name}">${["index.html", "prerender.html"].includes(page) ? code.toUpperCase() : name}</a>`).join("")}</nav>`;
 }
 
 const keepLanguageSection = `<script>
@@ -227,7 +264,7 @@ function makeLocalePage(locale, page, source) {
 for (const locale of ["es", "ca", "en"]) {
   if (locale !== "es") await mkdir(new URL(`./${locale}/`, import.meta.url), { recursive: true });
   for (const [name, source] of outputs) {
-    const html = makeLocalePage(locale, name, source);
+    const html = makeLocalePage(locale, name, source).replace(/[ \t]*\r?\n/g, "\n");
     const target = locale === "es" ? `./${name}` : `./${locale}/${name}`;
     await writeFile(new URL(target, import.meta.url), html, "utf8");
     console.log(target + " · " + Math.round(Buffer.byteLength(html) / 1024) + " KB");

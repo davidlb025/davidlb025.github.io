@@ -18,7 +18,6 @@ export function createPortfolioContent(nav, reducedMotion) {
   const storyMap = chapters[0].querySelector(".story-map");
   const storyRoute = storyMap.querySelector(".map-route");
   const mapSignal = storyMap.querySelector(".map-signal");
-  const toolsFigure = rail.querySelector(".project-figure--tools");
   const contactSignal = content.querySelector(".contact-signal");
   const sticky = matchMedia("(min-width: 900px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)");
   const usesViewer = () => sticky.matches && !root.hasAttribute("data-large-text");
@@ -59,6 +58,7 @@ export function createPortfolioContent(nav, reducedMotion) {
     cancelTransitions();
 
     figures.forEach((figure, position) => {
+      projects[position].toggleAttribute("data-current", position === index);
       figure.inert = position !== index;
       figure.hidden = position !== index && (!animate || position !== previous);
     });
@@ -68,11 +68,11 @@ export function createPortfolioContent(nav, reducedMotion) {
     const exit = outgoing.animate([
       outgoingState ?? { opacity: 1, transform: "none" },
       { opacity: 0, transform: `translate3d(${-16 * direction}px, -9px, 0) scale(.985)` },
-    ], { duration: 380, easing: ease });
+    ], { duration: 180, easing: ease });
     const enter = incoming.animate([
       incomingState ?? { opacity: 0, transform: `translate3d(${24 * direction}px, 12px, 0) scale(.978)` },
       { opacity: 1, transform: "none" },
-    ], { duration: 680, easing: ease });
+    ], { duration: 320, easing: ease });
     transitions.set(outgoing, exit);
     transitions.set(incoming, enter);
     exit.onfinish = () => {
@@ -98,6 +98,7 @@ export function createPortfolioContent(nav, reducedMotion) {
     viewer.hidden = !enabled;
     activeProject = -1;
     figures.forEach((figure, index) => {
+      projects[index].removeAttribute("data-current");
       if (enabled) viewer.append(figure);
       else projects[index].append(figure);
       figure.hidden = false;
@@ -132,6 +133,7 @@ export function createPortfolioContent(nav, reducedMotion) {
       atmosphereProgress = atmosphereTarget;
     }
     setProgress(atmosphere, "--atmosphere-progress", atmosphereProgress);
+    setProgress(nav, "--read-progress", (y - geometry.chapters[0]) / Math.max(1, geometry.end - geometry.chapters[0] - h));
     const storyProgress = clamp((y + .79 * h - geometry.chapters[0]) / (.66 * h));
     if (setProgress(chapters[0], "--story-progress", storyProgress)) {
       routeLength ??= storyRoute.getTotalLength();
@@ -189,7 +191,7 @@ export function createPortfolioContent(nav, reducedMotion) {
       for (const animation of reveals) animation.cancel();
       reveals.clear();
       for (const [element, name] of [
-        [chapters[0], "--story-progress"], [atmosphere, "--atmosphere-progress"],
+        [chapters[0], "--story-progress"], [atmosphere, "--atmosphere-progress"], [nav, "--read-progress"],
       ]) {
         element.style.removeProperty(name);
         progress.delete(element);
@@ -214,8 +216,8 @@ export function createPortfolioContent(nav, reducedMotion) {
         { opacity: 1, transform: "none" },
       ];
       const animation = target.animate(keyframes, {
-        delay: Math.min(stagger++ * 44, 176),
-        duration: isTitle ? 660 : 500,
+        delay: Math.min(stagger++ * 35, 105),
+        duration: isTitle ? 400 : 300,
         easing: ease,
         fill: "backwards",
       });
@@ -229,7 +231,7 @@ export function createPortfolioContent(nav, reducedMotion) {
   const sceneObserver = new IntersectionObserver(entries => {
     for (const { target, intersectionRatio } of entries) target.toggleAttribute("data-in-view", intersectionRatio >= .01);
   }, { threshold: .01 });
-  [storyMap, toolsFigure, contactSignal].forEach(element => sceneObserver.observe(element));
+  [storyMap, ...figures, contactSignal].forEach(element => sceneObserver.observe(element));
 
   function updateVisibility() {
     contactSignal.toggleAttribute("data-page-hidden", document.hidden);

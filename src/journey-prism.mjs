@@ -50,6 +50,24 @@ export function createJourneyPrism(root) {
     select(next);
   });
 
+  // Let the browser handle vertical scroll and pinch zoom throughout a swipe.
+  const scene = root.querySelector(".prism-scene");
+  let swipe;
+  scene.addEventListener("pointerdown", event => {
+    swipe = event.isPrimary && event.pointerType === "touch" && !event.target.closest("a")
+      ? { x: event.clientX, y: event.clientY, id: event.pointerId } : null;
+  });
+  scene.addEventListener("pointercancel", () => { swipe = null; });
+  scene.addEventListener("pointerup", event => {
+    if (swipe?.id !== event.pointerId) return;
+    const dx = event.clientX - swipe.x;
+    const dy = event.clientY - swipe.y;
+    swipe = null;
+    if (Math.abs(dx) > Math.max(48, Math.abs(dy) * 1.5)) {
+      select(faceIndex(selectedStep - Math.sign(dx)), true);
+    }
+  });
+
   select(0);
   root.setAttribute("data-prism-ready", "");
   tabList.hidden = false;

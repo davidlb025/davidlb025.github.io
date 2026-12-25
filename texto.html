@@ -6,10 +6,10 @@
   <meta name="description" content="Portfolio de David López Borrego.">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <title>David López Borrego · Versión de solo texto</title>
-  
+
 </head>
 <body>
-  <nav class="language-switcher" aria-label="Idioma"><a lang="es" hreflang="es" href="./texto.html" aria-current="page" data-keep-section>Español</a><a lang="ca" hreflang="ca" href="./ca/texto.html" data-keep-section>Català</a><a lang="en" hreflang="en" href="./en/texto.html" data-keep-section>English</a></nav>
+  <nav class="language-switcher" aria-label="Idioma"><a lang="es" hreflang="es" href="./texto.html" aria-current="page" data-keep-section aria-label="Español" title="Español">Español</a><a lang="ca" hreflang="ca" href="./ca/texto.html" data-keep-section aria-label="Català" title="Català">Català</a><a lang="en" hreflang="en" href="./en/texto.html" data-keep-section aria-label="English" title="English">English</a></nav>
   <a class="skip-content" href="#origen">Saltar al contenido</a>
   <header><p><a href="./index.html">Abrir la versión animada</a> · <a href="./prerender.html">Versión prerenderizada</a> · <a href="./contraste.html">Versión de alto contraste</a></p></header>
 
@@ -18,13 +18,16 @@
     <div class="stage">
 
       <section class="identity" aria-labelledby="nombre">
-        
+
         <div class="identity__content">
           <h1 id="nombre" tabindex="-1">David <span>López Borrego</span></h1>
-          <a class="profile" href="https://www.linkedin.com/in/davidlb025/" data-console-link="linkedin" target="_blank" rel="noopener noreferrer">
-            LinkedIn
-            
-          </a>
+          <div class="profile-links">
+            <a class="profile" href="https://github.com/davidlb025" target="_blank" rel="noopener noreferrer">GitHub </a>
+            <a class="profile" href="https://www.linkedin.com/in/davidlb025/" data-console-link="linkedin" target="_blank" rel="noopener noreferrer">
+              LinkedIn
+
+            </a>
+          </div>
         </div>
       </section>
 
@@ -46,11 +49,11 @@
         <div class="chapter-inner story-layout">
           <div class="story-head">
             <h2 id="story-title" class="chapter-title" tabindex="-1" data-reveal>Mi historia</h2>
-            <p class="story-lead" data-reveal>Todavía estoy escribiendo mi historia. <em>Y me gusta que sea así.</em></p>
+            <p class="story-lead" data-reveal>Aprendo programando. <em>A veces, jugando.</em></p>
           </div>
           <div class="story-copy" data-reveal>
             <p>Me llamo <strong>David López Borrego</strong>. Estoy cursando 2.º de Bachillerato en el Colegio Claver de Lleida.</p>
-            <p>Este es el lugar donde iré compartiendo mis proyectos, los caminos que elija y lo que aprenda por el camino.</p>
+            <p>Con DaLogic puedo ver cómo cambia un circuito al pulsar un interruptor. En Salto Postal, cada plataforma que colocamos cambia la partida.</p>
             <a class="chapter-link" href="#trayectoria">Explorar mi trayectoria </a>
           </div>
         </div>
@@ -59,7 +62,7 @@
       <section class="chapter projects" id="proyectos" aria-labelledby="projects-title">
         <div class="chapter-inner">
           <header class="section-heading">
-            <h2 id="projects-title" class="chapter-title" data-reveal>Proyectos</h2>
+            <h2 id="projects-title" tabindex="-1" class="chapter-title" data-reveal>Proyectos</h2>
             <p data-reveal>Un simulador de circuitos digitales, herramientas web y dos juegos multijugador.</p>
           </header>
           <div class="project-rail">
@@ -71,7 +74,7 @@
                   <p data-reveal>Un editor gráfico de circuitos lógicos digitales para diseñar y simular circuitos, obtener tablas de verdad y guardar circuitos integrados reutilizables.</p>
                   <p class="project-tech" data-reveal>Python · PySide6 · 2.º de Bachillerato</p>
                   <div class="chapter-actions project-actions" data-reveal>
-                    <a class="chapter-link" href="https://davidlb025.github.io/DaLogic_light/" data-console-link="dalogic">Abrir DaLogic light </a>
+                    <a class="chapter-link project-cta" href="https://davidlb025.github.io/DaLogic_light/" data-console-link="dalogic">Abrir DaLogic light </a>
                     <a class="chapter-link" href="https://github.com/davidlb025/DaLogic" data-console-link="repositorio">Repositorio </a>
                   </div>
                 </div>
@@ -135,8 +138,8 @@
           <div class="journey-prism">
             <div class="prism-scene">
               <div class="prism-rotor" data-prism-rotor>
-                
-                
+
+
                 <section class="prism-face" id="prism-studies" data-prism-face="0" aria-labelledby="studies-title">
                   <h3 id="studies-title">Estudios</h3>
                   <div class="prism-entry">
@@ -190,7 +193,7 @@
             <h2 id="contact-title" class="chapter-title" data-reveal>Contacto</h2>
             <p class="contact-lead" data-reveal>¿Creamos el<br> siguiente capítulo?</p>
             <div class="chapter-actions" data-reveal>
-              <a class="chapter-link" href="mailto:davidlopezborrego025@gmail.com" data-console-link="correo">davidlopezborrego025@<wbr>gmail.com </a>
+              <a class="chapter-link email-link" href="mailto:davidlopezborrego025@gmail.com" data-console-link="correo">davidlopezborrego025@<wbr>gmail.com </a>
               <a class="chapter-link" href="tel:+34683371901" data-console-link="telefono">+34 683 371 901 </a>
               <a class="chapter-link" href="https://www.linkedin.com/in/davidlb025/">LinkedIn </a>
             </div>
@@ -206,6 +209,6 @@
       <a class="chapter-link" href="#inicio">Volver al inicio </a>
     </div>
   </footer>
-  
+
 </body>
 </html>

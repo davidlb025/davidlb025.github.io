@@ -1,12 +1,12 @@
 :root { --content-edge: clamp(22px, 5.65vw, 96px); }
 .portfolio-content {
   --signal-ink: var(--ink);
-  --signal-muted: #bac9e9;
-  --signal-line: #425781;
-  --signal: #bbceff;
-  --project-surface: #101a38;
+  --signal-muted: #c8d3ec;
+  --signal-line: #354672;
+  --signal: #9eeaff;
+  --project-surface: #0c1432;
   --project-surface-raised: #172347;
-  --atmosphere-light: #5e4ebc;
+  --atmosphere-light: #5143bd;
   --prism-near: #20305a;
   --prism-far: #0d1635;
   --prism-rim: #8ea5d9;
@@ -16,6 +16,7 @@
   --ambient-ease: cubic-bezier(.42, 0, .58, 1);
   position: relative;
   background: var(--ground);
+  counter-reset: chapter;
 }
 [data-theme="dia"] .portfolio-content {
   --signal-muted: #294a61;
@@ -68,7 +69,7 @@
   background: linear-gradient(transparent, var(--ground));
   opacity: 0;
   pointer-events: none;
-  transition: opacity 620ms var(--ease-out);
+  transition: opacity 320ms var(--ease-out);
 }
 [data-portfolio] .stage::after { opacity: 1; }
 .chapter {
@@ -86,12 +87,13 @@
 }
 .chapter-title, .chapter h3, .journey h4, .story-lead, .contact-lead {
   font-family: var(--display-face);
-  font-weight: 610;
+  font-weight: 650;
 }
 .chapter-title {
   margin: 0;
   font-size: clamp(2.7rem, calc(7.4vw * var(--text-scale, 1)), 8rem);
-  letter-spacing: -.072em;
+  letter-spacing: -.065em;
+  font-weight: 700;
   line-height: .9;
 }
 .chapter h3, .journey h4 {
@@ -283,6 +285,13 @@
   stroke: var(--prism-rim);
   filter: drop-shadow(0 14px 15px color-mix(in srgb, var(--prism-far) 45%, transparent));
 }
+.project-figure--postal img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
 .project-viewer .project-figure[inert] {
   pointer-events: none;
 }
@@ -351,99 +360,6 @@
   animation: tool-float 3.6s var(--ambient-ease);
 }
 [data-content-motion] .project-figure[data-in-view] .tool-tile:nth-child(2n) { animation-delay: 120ms; }
-
-.postal-parcel {
-  --parcel-front: 46%;
-  --parcel-depth: 37%;
-  --parcel-left: 8%;
-  --parcel-top: 34%;
-  --parcel-tape: color-mix(in srgb, var(--signal) 19%, var(--prism-near));
-  position: relative;
-  inline-size: min(72%, 25rem);
-  aspect-ratio: 5 / 4;
-  filter: drop-shadow(0 14px 15px color-mix(in srgb, var(--prism-far) 45%, transparent));
-}
-.postal-parcel__face {
-  position: absolute;
-  inset-block-start: var(--parcel-top);
-  inset-inline-start: var(--parcel-left);
-  inline-size: var(--parcel-front);
-  block-size: 31%;
-  border: 1px solid var(--prism-rim);
-  transform-origin: 0 0;
-}
-/* Each horizontal face edge projects at a slope of 1/2. The frame is 5:4. */
-.postal-parcel__face--side {
-  inset-block-start: calc(var(--parcel-top) + var(--parcel-front) * .625);
-  inset-inline-start: calc(var(--parcel-left) + var(--parcel-front));
-  inline-size: var(--parcel-depth);
-  transform: skewY(-26.565deg);
-  background: var(--prism-far);
-}
-.postal-parcel__face--front {
-  transform: skewY(26.565deg);
-  background: var(--project-surface-raised);
-}
-.postal-parcel__face--top {
-  block-size: calc(var(--parcel-depth) * 1.25);
-  transform: matrix(1, .5, 1, -.5, 0, 0);
-  background: var(--prism-near);
-}
-.postal-parcel__face--front::before, .postal-parcel__face--top::before {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 45%;
-  inline-size: 13%;
-  border-inline: 1px solid var(--signal-line);
-  background: var(--parcel-tape);
-  content: "";
-}
-.postal-parcel__face--front::before {
-  inset-block-end: 47%;
-  border-block-end: 1px solid var(--signal-line);
-}
-.postal-parcel__label {
-  position: absolute;
-  inset-inline-start: 10%;
-  inset-block-end: 17%;
-  inline-size: 30%;
-  block-size: 48%;
-  border: 1px solid var(--prism-rim);
-  background: var(--project-surface);
-}
-.postal-parcel__label::before, .postal-parcel__label::after {
-  position: absolute;
-  inset-inline-start: 16%;
-  inset-block-start: 24%;
-  inline-size: 46%;
-  block-size: 1px;
-  background: currentColor;
-  content: "";
-}
-.postal-parcel__label::after {
-  inset-block-start: 46%;
-  inline-size: 69%;
-  block-size: 33%;
-  background: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 3px, currentColor 3px 5px, transparent 5px 7px);
-}
-.postal-parcel__mark {
-  position: absolute;
-  inset-inline-end: 15%;
-  inset-block-end: 19%;
-  display: flex;
-  align-items: center;
-  justify-content: space-evenly;
-  inline-size: 28%;
-  block-size: 44%;
-  border: 1px solid var(--signal-line);
-}
-.postal-parcel__mark::before, .postal-parcel__mark::after {
-  inline-size: 23%;
-  block-size: 54%;
-  background: var(--prism-rim);
-  clip-path: polygon(50% 0, 100% 40%, 67% 40%, 67% 100%, 33% 100%, 33% 40%, 0 40%);
-  content: "";
-}
 
 .journey-layout {
   padding-block: clamp(51px, 4.8vw, 76px);
@@ -516,7 +432,7 @@
 
 [data-prism-ready] .prism-scene {
   --prism-depth: 24.826cqw;
-  --prism-rest: 14deg;
+  --prism-rest: 9deg;
   --prism-shift: -3cqw;
   position: relative;
   container-type: inline-size;
@@ -539,10 +455,10 @@
   margin-inline: auto;
   transform-style: preserve-3d;
   transform: translate3d(var(--prism-shift, 0px), 0, calc(var(--prism-depth) * -1))
-    rotateX(-14deg) rotateY(calc(var(--prism-turn, 0deg) + var(--prism-rest, 20deg)));
+    rotateX(-9deg) rotateY(calc(var(--prism-turn, 0deg) + var(--prism-rest, 20deg)));
 }
 [data-content-motion] .prism-rotor:not([data-prism-instant]) {
-  transition: transform 720ms var(--ease-out);
+  transition: transform 480ms var(--ease-out);
 }
 [data-prism-ready] .prism-face {
   position: relative;
@@ -552,7 +468,7 @@
   align-items: center;
   justify-content: flex-start;
   min-inline-size: 0;
-  min-block-size: clamp(435px, 39vw, 580px);
+  min-block-size: clamp(300px, 27vw, 394px);
   padding: clamp(17px, 2.65vw, 40px);
   border: 1px solid var(--prism-rim);
   background: linear-gradient(135deg, var(--prism-near), var(--prism-far) 76%);
@@ -664,7 +580,7 @@
   opacity: .14;
   transform-box: view-box;
   transform-origin: 50% 50%;
-  animation: contact-turn 44s linear infinite;
+  animation: contact-turn 24s linear infinite;
   animation-play-state: paused;
 }
 [data-content-motion] .contact-signal[data-in-view]:not([data-page-hidden]) .contact-sweep {
@@ -740,7 +656,7 @@
   [data-prism-ready] .prism-scene { --prism-depth: 26.558cqw; }
   [data-prism-ready] .prism-rotor { inline-size: 92%; }
   [data-prism-ready] .prism-face {
-    min-block-size: clamp(435px, 96vw, 510px);
+    min-block-size: 300px;
     padding: clamp(15px, 4.5vw, 25px);
   }
   .contact-layout { display: block; padding-block-end: 27px; }
@@ -916,4 +832,158 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .circuit-demo__gate path, .circuit-demo__state { transition: none; }
+}
+
+/* Chapter markers echo the alignment marks on the portal. */
+.chapter { counter-increment: chapter; }
+:root:not([data-high-contrast]) .chapter-title::before {
+  display: block;
+  width: fit-content;
+  margin-bottom: 16px;
+  padding-inline-start: 52px;
+  content: counter(chapter, decimal-leading-zero) " / 05";
+  color: var(--accent);
+  font: 600 .75rem/1.2 "Space Grotesk", sans-serif;
+  letter-spacing: .14em;
+  background:
+    radial-gradient(circle at 5px 50%, currentColor 2px, transparent 3px),
+    linear-gradient(currentColor, currentColor) 5px 50% / 34px 1px no-repeat;
+}
+.journey-head .chapter-title::before { margin-inline: auto; }
+.portfolio-nav[data-docked]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  transform-origin: left;
+  transform: scaleX(var(--read-progress, 0));
+  background: linear-gradient(90deg, var(--edge), var(--chapter-accent));
+  box-shadow: 0 0 12px var(--chapter-accent);
+}
+[data-theme] .portfolio-nav ul::before { border: none; }
+[data-theme] .portfolio-nav a[aria-current] span::after {
+  inset-inline: calc(50% - 3px);
+  height: 5px;
+  bottom: -7px;
+  border-radius: 50%;
+  box-shadow: 0 0 10px currentColor;
+}
+[data-theme] .story-map, [data-theme] .contact-signal {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 12%, transparent), transparent);
+}
+.map-terrain path:nth-child(3n) { stroke: var(--prism-rim); }
+.map-origin, .map-route, .map-signal { color: var(--text); }
+.map-signal, .contact-signal > circle {
+  filter: drop-shadow(0 0 6px currentColor);
+}
+[data-content-motion] .contact-signal[data-in-view]:not([data-page-hidden]) > circle:first-of-type {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: beacon 2.4s var(--ambient-ease) infinite;
+}
+@keyframes beacon { 50% { transform: scale(.7); opacity: .55; } }
+
+.project-steps { counter-reset: project; }
+.project-step { counter-increment: project; position: relative; }
+.project-rail[data-viewer] .project-step::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  transform-origin: left;
+  transform: scaleX(.04);
+  opacity: 0;
+  transition: transform 320ms var(--ease-out), opacity 180ms var(--ease-out);
+}
+.project-rail[data-viewer] .project-step[data-current]::before { transform: none; opacity: 1; }
+[data-theme] .project-copy::before {
+  content: counter(project, decimal-leading-zero);
+  display: inline-block;
+  color: var(--accent);
+  font: 650 .85rem/1.4 var(--display-face);
+  letter-spacing: .07em;
+}
+[data-theme] .project-copy .project-kind {
+  display: inline;
+  margin-inline-start: 10px;
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--rule);
+}
+[data-theme] .project-figure, [data-theme] .project-viewer::before {
+  border-radius: 20px;
+  box-shadow: 0 24px 60px -26px #02061e70;
+}
+[data-theme] .project-figure {
+  background: radial-gradient(ellipse at 50% 40%, var(--prism-near), var(--project-surface) 73%);
+}
+[data-theme] .circuit-demo { border-radius: inherit; }
+[data-theme] .project-figure--coliseo::after {
+  content: "";
+  position: absolute;
+  inset: 14% 12%;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  box-shadow: inset 0 0 15px color-mix(in srgb, var(--accent) 26%, transparent);
+  transform: rotateX(66deg) translateZ(-1px);
+  z-index: -1;
+}
+[data-content-motion] .project-figure[data-in-view] .roman-arena {
+  animation: arise 480ms var(--ease-out) both;
+}
+[data-content-motion] .project-figure--postal[data-in-view] img {
+  animation: frame-game 1.2s var(--ease-out) both;
+}
+@keyframes arise {
+  from { transform: translateY(9%) scale(.94); opacity: 0; }
+}
+@keyframes frame-game { from { transform: scale(1.07); } }
+[data-theme] .chapter-link.project-cta, [data-theme] .email-link {
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: 32px;
+  background: var(--accent);
+  color: var(--ground);
+  text-decoration: none;
+  transition: transform 180ms var(--ease-out), background-color 180ms var(--ease-out);
+}
+[data-theme] .email-link { margin-block-end: 10px; }
+[data-theme] .contact .chapter-link:not(.email-link) {
+  border-bottom: 1px solid var(--rule);
+  text-decoration: none;
+}
+[data-theme] .prism-tabs button { border-radius: 32px; }
+[data-theme] .prism-tabs button[aria-selected="true"] { color: var(--ground); background: var(--accent); }
+[data-theme] .prism-tabs button[aria-selected="true"]::after { display: none; }
+[data-prism-ready] .prism-scene { touch-action: pan-y pinch-zoom; }
+[data-theme] [data-prism-ready] .prism-face {
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 50% -20%, color-mix(in srgb, var(--accent) 23%, transparent), transparent 68%),
+    linear-gradient(135deg, var(--prism-near), var(--prism-far) 76%);
+}
+[data-theme] .certificate-level {
+  border-radius: 30px;
+  padding-inline: 20px;
+  border-color: var(--accent);
+}
+[data-theme] .certificate-row h3::before {
+  content: "";
+  display: inline-block;
+  width: .72em;
+  aspect-ratio: 1;
+  background: var(--accent);
+  margin-right: .55em;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-theme] :is(.chapter-link.project-cta, .email-link):hover {
+    transform: translateY(-2px);
+    background-color: var(--text);
+  }
+}
+@media (max-width: 720px) {
+  [data-theme] .chapter-title { font-size: clamp(2.4rem, 11vw, 4.3rem); }
+  [data-theme] .project-figure { border-radius: 14px; }
+  [data-theme] .email-link { font-size: .9rem; padding-inline: 12px; }
 }

@@ -1,8 +1,15 @@
 // The Spanish source remains the single editable content template. Each entry is
 // [Spanish, Catalan, English]. Text is translated at build time and in the console.
 export const messages = [
+  ["Software y videojuegos", "Programari i videojocs", "Software and games"],
+  ["Iniciar vuelo", "Inicia el vol", "Start flight"],
+  ["Ver proyectos", "Veure projectes", "View projects"],
+  ["Desplázate para descender", "Desplaça’t per baixar", "Scroll to descend"],
+  ["Activa la esfera", "Activa l’esfera", "Activate the sphere"],
+  ["Aprendo programando.", "Aprenc programant.", "I learn by coding."],
+  ["A veces, jugando.", "De vegades, jugant.", "Sometimes by playing."],
+  ["Con DaLogic puedo ver cómo cambia un circuito al pulsar un interruptor. En Salto Postal, cada plataforma que colocamos cambia la partida.", "Amb DaLogic puc veure com canvia un circuit en prémer un interruptor. A Salto Postal, cada plataforma que col·loquem canvia la partida.", "With DaLogic, I can see how a circuit changes when I flip a switch. In Salto Postal, every platform we place changes the game."],
   ["Cargando la versión prerenderizada", "S'està carregant la versió prerenderitzada", "Loading the pre-rendered version"],
-  ["Reproduce el vuelo completo", "Reprodueix el vol complet", "Plays the full flight"],
   ["Versión prerenderizada", "Versió prerenderitzada", "Pre-rendered version"],
   ["Versión 3D en tiempo real", "Versió 3D en temps real", "Real-time 3D version"],
   ["3D en tiempo real", "3D en temps real", "Real-time 3D"],
@@ -26,8 +33,6 @@ export const messages = [
   ["Cambiar a modo día", "Canvia al mode de dia", "Switch to day mode"],
   ["Cambiar a modo noche", "Canvia al mode de nit", "Switch to night mode"],
   ["Saltar intro", "Salta la introducció", "Skip introduction"],
-  ["Reproduce automáticamente el recorrido restante", "Reprodueix automàticament el recorregut restant", "Automatically plays the remaining journey"],
-  ["Ver el recorrido seguido", "Mostra el recorregut restant", "Watch the remaining journey"],
   ["Abrir consola", "Obre la consola", "Open console"],
   ["Consola", "Consola", "Console"],
   ["Activar la esfera y entrar al portfolio", "Activa l'esfera i entra al portafolis", "Activate the sphere and enter the portfolio"],
@@ -38,11 +43,8 @@ export const messages = [
   ["Trayectoria", "Trajectòria", "Journey"],
   ["Certificados", "Certificats", "Certificates"],
   ["Contacto", "Contacte", "Contact"],
-  ["Todavía estoy escribiendo mi historia.", "Encara estic escrivint la meva història.", "I'm still writing my story."],
-  ["Y me gusta que sea así.", "I m'agrada que sigui així.", "And I like it that way."],
   ["Me llamo", "Em dic", "My name is"],
   [". Estoy cursando 2.º de Bachillerato en el Colegio Claver de Lleida.", ". Estic cursant 2n de batxillerat al Col·legi Claver de Lleida.", ". I'm in my second year of upper secondary school at Colegio Claver in Lleida."],
-  ["Este es el lugar donde iré compartiendo mis proyectos, los caminos que elija y lo que aprenda por el camino.", "Aquest és l'espai on compartiré els meus projectes, els camins que triï i tot el que aprengui pel camí.", "This is where I'll share my projects, the paths I choose, and what I learn along the way."],
   ["Explorar mi trayectoria", "Explora la meva trajectòria", "Explore my journey"],
   ["Un simulador de circuitos digitales, herramientas web y dos juegos multijugador.", "Un simulador de circuits digitals, eines web i dos jocs multijugador.", "A digital circuit simulator, web tools, and two multiplayer games."],
   ["Proyecto personal · Colegio Claver", "Projecte personal · Col·legi Claver", "Personal project · Colegio Claver"],
@@ -68,6 +70,7 @@ export const messages = [
   ["Ver web promocional", "Visita el web promocional", "Visit promotional site"],
   ["Jugar a Salto Postal", "Juga a Salto Postal", "Play Salto Postal"],
   ["Ver código", "Veure el codi", "View source"],
+  ["Dos personajes sobre plataformas frente al escáner de entrega de Salto Postal.", "Dos personatges sobre plataformes davant de l'escàner de lliurament de Salto Postal.", "Two characters on platforms in front of the delivery scanner in Salto Postal."],
   ["Apartados de Trayectoria", "Seccions de Trajectòria", "Journey sections"],
   ["Estudios", "Estudis", "Education"],
   ["Trabajo", "Feina", "Work"],
@@ -232,7 +235,7 @@ export function localizeMarkup(markup, locale) {
       const trimmed = inner.trim();
       return trimmed ? `>${inner.replace(trimmed, translate(locale, trimmed))}<` : match;
     })
-    .replace(/\b(aria-label|aria-description|title|content)="([^"]*)"/g,
+    .replace(/\b(aria-label|aria-description|title|content|alt)="([^"]*)"/g,
       (match, name, value) => `${name}="${translate(locale, value).replaceAll('"', '&quot;')}"`);
   return markup.split(/(<(?:style|script)\b[^>]*>[\s\S]*?<\/(?:style|script)>)/gi)
     .map(part => /^<(?:style|script)\b/i.test(part) ? part : localizeFragment(part)).join("");

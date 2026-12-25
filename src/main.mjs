@@ -1,7 +1,7 @@
 import { MathUtils, Raycaster, Sphere, Vector2, Vector3 } from "./vendor/three.module.min.js";
 import { makeWorld, prepareScene, updateScene } from "./scene.mjs";
 import { createPresentation } from "./presentation.mjs";
-import { arrivalOpacity, automaticFlightDuration, portalOpacity as flightFlash, sphereStop } from "./prerender-timeline.mjs";
+import { arrivalOpacity, automaticFlightDuration, sphereStop } from "./prerender-timeline.mjs";
 import { openPrerender, createFrameMonitor, prefersPrerender, wantsLiveScene } from "./scene-performance.mjs";
 import { translate } from "./i18n.mjs";
 
@@ -23,7 +23,6 @@ let stageVisible = true;
 let descentLength = 1;
 let scrollIndicator;
 let arrivedState;
-let portalOpacity;
 let orbDiameter;
 let orbTransform;
 
@@ -88,7 +87,6 @@ function stopSequence() {
   setArrival(true);
   if (document.activeElement === orbTarget) heading.focus({ preventScroll: true });
   orbTarget.hidden = true;
-  setPortalOpacity(0);
   if (wasDescending) window.scrollTo({ top: 0, behavior: "instant" });
 }
 
@@ -125,6 +123,14 @@ function fallBack(error) {
   openPrerender({
     progress: world?.progress,
     phase: arrivedState ? "llegada" : entry ? "vuelo" : "",
+    onCancel() {
+      root.removeAttribute("data-sequence");
+      root.removeAttribute("data-descent");
+      setArrival(true);
+      orbTarget.hidden = true;
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (document.activeElement === orbTarget) heading.focus({ preventScroll: true });
+    },
   });
   if (error) console.warn("La escena 3D pasó a la versión prerenderizada.", error);
 }
@@ -172,12 +178,6 @@ function updateOrbTarget(interactive) {
     orbTarget.style.transform = transform;
   }
   if (orbTarget.hidden) orbTarget.hidden = false;
-}
-
-function setPortalOpacity(opacity) {
-  if (opacity === portalOpacity) return;
-  portalOpacity = opacity;
-  portalLight.style.opacity = opacity;
 }
 
 function renderFrame(now) {
@@ -236,6 +236,7 @@ function render(now) {
     }
   }
   const progress = world.progress;
+  setFlightProgress(progress);
   world.theme = MathUtils.lerp(world.themeFrom, targetTheme, smoothstep(now - world.themeChangedAt, 0, 620));
 
   cameraPointer.lerp(cursor, 1 - Math.exp(-6 * dt));
@@ -254,8 +255,7 @@ function render(now) {
   if (canInteract) projectOrb();
   updateOrbTarget(canInteract);
 
-  setPortalOpacity(Math.round(flightFlash(progress, smoothstep) * 1000) / 1000);
-  setArrival(progress >= 1, arrivalOpacity(progress, smoothstep));
+  setArrival(progress >= 1, arrivalOpacity(progress));
   world.renderer.render(world.scene, world.camera);
 }
 
@@ -285,7 +285,7 @@ function enterPortfolio(from, startedAt, { automatic = false } = {}) {
 }
 
 const {
-  root, stage, themeButton, skipButton, orbTarget, portalLight, heading,
+  root, stage, themeButton, skipButton, launch, setFlightProgress, orbTarget, heading,
   reducedMotion, navigation, linkedChapter, setArrival: updateArrival,
 } = createPresentation({
   onTheme: setTheme,
@@ -301,9 +301,22 @@ if (linkedChapter) {
   stageVisible = false;
 }
 skipButton.addEventListener("click", () => {
-  if (arrivedState || entry?.automatic || !world) return;
+  if (arrivedState || !world) return;
+  entry = { arrived: true };
+  root.removeAttribute("data-descent");
+  window.scrollTo({ top: 0, behavior: "instant" });
+  world.progress = 1;
+  updateOrbTarget(false);
+  setArrival(true);
+  heading.focus({ preventScroll: true });
+  resize();
+});
+launch.addEventListener("click", () => {
+  if (entry || !world) return;
+  skipButton.focus({ preventScroll: true });
   enterPortfolio(world.progress, performance.now(), { automatic: true });
 });
+stage.querySelector(".orb-cue").addEventListener("click", () => orbTarget.click());
 orbTarget.addEventListener("click", event => {
   if (entry || orbTarget.hidden) return;
   const now = performance.now();

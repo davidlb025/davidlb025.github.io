@@ -195,6 +195,12 @@ export function createPortfolioConsole(surface, source, onExit) {
     if (list.children.length) log.append(list);
   }
 
+  options.forEach((option, index) => {
+    option.addEventListener("click", () => {
+      select(index);
+      startSession();
+    });
+  });
   editLine(selection, () => {
     const value = selection.textContent.trim().toLowerCase();
     if (value === "exit") return onExit();

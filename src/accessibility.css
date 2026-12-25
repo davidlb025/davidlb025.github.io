@@ -462,3 +462,56 @@
   }
   .prism-face, [data-prism-ready] .prism-face { border-color: CanvasText; }
 }
+
+/* Keep the persistent tools outside the reading area. */
+[data-theme] .language-switcher {
+  font: 650 12px/1 "DM Sans", sans-serif;
+  letter-spacing: .04em;
+  border-radius: 30px;
+  padding: 3px;
+  border-color: color-mix(in srgb, var(--edge) 62%, transparent);
+  background: color-mix(in srgb, var(--control) 88%, transparent);
+}
+[data-theme] .language-switcher a { border-radius: 50%; width: 36px; padding: 0; }
+@media (min-width: 1050px) {
+  [data-theme][data-portfolio] .language-switcher {
+    inset-block: var(--header-top) auto;
+    inset-inline-start: calc(var(--gutter) + 56px);
+  }
+}
+@media (max-width: 1049px) {
+  [data-theme][data-portfolio] .language-switcher {
+    inset: var(--header-top) auto auto 50%;
+    translate: -50% 0;
+  }
+}
+@media (min-width: 721px) and (max-width: 1049px) {
+  [data-theme]:not([data-large-text]) { --section-offset: 120px; }
+  [data-theme]:not([data-large-text]) .portfolio-nav { padding-block-start: calc(var(--header-top) + 46px); }
+}
+@media (min-width: 365px) and (max-width: 500px) {
+  :root:not([data-large-text]) { --section-offset: 116px; }
+  [data-theme]:not([data-large-text]) .portfolio-nav ul {
+    display: flex;
+    width: 100%;
+    justify-content: space-evenly;
+    padding-inline: 0;
+    gap: 0;
+  }
+  [data-theme]:not([data-large-text]) .portfolio-nav { padding-inline: 2px; }
+  [data-theme]:not([data-large-text]) .portfolio-nav a {
+    padding-inline: 2px;
+    font-size: min(.83rem, 3.18vw);
+  }
+}
+[data-large-text] .opening { top: 34%; }
+[data-large-text] .eclipse { top: 20%; width: min(40svh, 84vw); }
+[data-large-text] .scroll-cue { display: none; }
+[data-large-text] .opening-actions { margin-top: 15px; }
+[data-large-text] .opening-actions > * { font-size: min(.96rem, 21px); }
+[data-large-text] .discipline { font-size: min(.7rem, 18px); }
+@media (max-height: 480px) {
+  [data-large-text] .eclipse, [data-large-text] .discipline { display: none; }
+  [data-large-text] .opening { top: 28%; }
+  [data-large-text] .opening-title { font-size: min(9vw, 14vh); }
+}

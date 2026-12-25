@@ -1,13 +1,9 @@
 import { createPresentation } from "./presentation.mjs";
-import { arrivalOpacity, flightEnd, flightTime, framesPerSecond } from "./prerender-timeline.mjs";
+import { arrivalOpacity, flightEnd, flightTime, framesPerSecond, smoothstep } from "./prerender-timeline.mjs";
 import { blockDuringPrerenderLoad, revealPrerender, showPrerenderLoading } from "./prerender-loading.mjs";
 import { translate } from "./i18n.mjs";
 
 const clamp = value => Math.min(1, Math.max(0, value));
-function smoothstep(value, start, end) {
-  const t = clamp((value - start) / (end - start));
-  return t * t * (3 - 2 * t);
-}
 
 const portrait = matchMedia("(orientation: portrait)");
 const video = document.querySelector(".prerender-video");
@@ -26,7 +22,7 @@ let playing = false;
 let playbackTime = 0;
 let playAttempt = 0;
 
-const { root, stage, reducedMotion, linkedChapter, skipButton, setArrival } = createPresentation({
+const { root, stage, reducedMotion, linkedChapter, skipButton, launch, setFlightProgress, setArrival } = createPresentation({
   onTheme(day) {
     theme = day ? "dia" : "noche";
     if (media) loadMedia();
@@ -99,12 +95,18 @@ function travelDistance() {
   return Math.max(1, sequence.offsetHeight - stage.offsetHeight);
 }
 
+function presentFrame() {
+  const progress = smoothstep(video.currentTime, 0, flightEnd);
+  setFlightProgress(progress);
+  setArrival(false, arrivalOpacity(progress));
+}
+
 function updateScroll() {
   scrollFrame = 0;
   if (finished || document.hidden) return;
   if (playing) {
     if (!video.seeking && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-      setArrival(false, arrivalOpacity(smoothstep(video.currentTime, 0, flightEnd), smoothstep));
+      presentFrame();
       showFrame();
     }
     if (!video.paused) scheduleScroll();
@@ -118,7 +120,7 @@ function updateScroll() {
 
   const frameReady = video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA;
   if (frameReady) {
-    setArrival(false, arrivalOpacity(smoothstep(video.currentTime, 0, flightEnd), smoothstep));
+    presentFrame();
   }
   // Keep the seek inside the last frame and coalesce scroll input while decoding.
   const lastFrame = Math.max(0, video.duration - .5 / framesPerSecond);
@@ -184,7 +186,11 @@ background.addEventListener("playing", () => {
   if (!reducedMotion.matches) background.hidden = false;
 });
 background.addEventListener("error", () => { background.hidden = true; });
-skipButton.addEventListener("click", () => startFlight(0));
+skipButton.addEventListener("click", finish);
+launch.addEventListener("click", () => {
+  skipButton.focus({ preventScroll: true });
+  startFlight(video.currentTime);
+});
 portrait.addEventListener("change", loadMedia);
 window.addEventListener("scroll", scheduleScroll, { passive: true });
 window.addEventListener("resize", scheduleScroll, { passive: true });

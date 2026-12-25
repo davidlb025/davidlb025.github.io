@@ -50,7 +50,7 @@ html.console-page, .console-page body {
 ::view-transition-group(root), ::view-transition-old(root) { animation: none; }
 ::view-transition-new(root) {
   mix-blend-mode: normal;
-  animation: console-wipe 440ms cubic-bezier(.23, 1, .32, 1) both;
+  animation: console-wipe 320ms cubic-bezier(.23, 1, .32, 1) both;
 }
 @keyframes console-wipe {
   from { clip-path: inset(0 0 0 100%); }
@@ -91,7 +91,31 @@ html.console-page, .console-page body {
   scrollbar-width: thin;
   scrollbar-gutter: stable;
 }
-.console-boot-title { margin: 0 0 .65em; font: inherit; }
+.console-boot-title { margin: 0 0 .65em; font: inherit; font-weight: 700; }
+.console-header { border-bottom: 1px solid color-mix(in srgb, currentColor 28%, transparent); }
+.console-boot { padding-block: clamp(14px, 4vh, 52px); }
+.console-choice {
+  display: block;
+  width: min(100%, 28ch);
+  min-height: 44px;
+  padding: .5em .35em;
+  text-align: left;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+@media (hover: hover) and (pointer: fine) {
+  .console-choice:hover { text-decoration: underline; text-underline-offset: .22em; }
+}
+.console-choice[data-selected] {
+  background: color-mix(in srgb, currentColor 13%, transparent);
+  box-shadow: inset 2px 0 currentColor;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(root) { animation: none; }
+}
 .console-instructions, .console-boot-error, .console-noscript { margin: .65em 0; }
 .console-choices {
   margin: 0;

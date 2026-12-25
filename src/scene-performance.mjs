@@ -1,6 +1,7 @@
-import { blockDuringPrerenderLoad, showPrerenderLoading } from "./prerender-loading.mjs";
+import { blockDuringPrerenderLoad, cancelPrerenderLoading, showPrerenderLoading } from "./prerender-loading.mjs";
 
 const fallbackKey = "portfolio-dlb-prerender";
+let redirectPending = false;
 
 export function wantsLiveScene() {
   return new URLSearchParams(location.search).get("animacion") === "3d";
@@ -10,7 +11,9 @@ export function prefersPrerender() {
   try { return sessionStorage.getItem(fallbackKey) === "1"; } catch { return false; }
 }
 
-export function openPrerender({ progress = 0, phase = "" } = {}) {
+export function openPrerender({ progress = 0, phase = "", onCancel } = {}) {
+  if (redirectPending) return;
+  redirectPending = true;
   try { sessionStorage.setItem(fallbackKey, "1"); } catch { /* Optional persistence. */ }
   const url = new URL("./prerender.html", location.href);
   url.search = location.search;
@@ -19,10 +22,46 @@ export function openPrerender({ progress = 0, phase = "" } = {}) {
   if (progress > 0 && progress < 1) url.searchParams.set("progreso", progress.toFixed(3));
   if (phase) url.searchParams.set("fase", phase);
   url.hash = location.hash;
+
+  let redirectTimer = 0;
+  let recoveryTimer = 0;
+  function cancelTransition() {
+    if (!redirectPending) return;
+    redirectPending = false;
+    clearTimeout(redirectTimer);
+    clearTimeout(recoveryTimer);
+    window.removeEventListener("pagehide", handlePageHide);
+    window.removeEventListener("pageshow", handlePageShow);
+    window.removeEventListener("popstate", cancelTransition);
+    cancelPrerenderLoading();
+    try { sessionStorage.removeItem(fallbackKey); } catch { /* Optional persistence. */ }
+    onCancel?.();
+  }
+  function handlePageHide() {
+    clearTimeout(redirectTimer);
+    redirectTimer = 0;
+    clearTimeout(recoveryTimer);
+    recoveryTimer = 0;
+  }
+  function handlePageShow(event) {
+    if (event.persisted) cancelTransition();
+  }
+
+  window.addEventListener("pagehide", handlePageHide, { once: true });
+  window.addEventListener("pageshow", handlePageShow);
+  window.addEventListener("popstate", cancelTransition);
   showPrerenderLoading(0);
   blockDuringPrerenderLoad();
   showPrerenderLoading(25, 300);
-  setTimeout(() => location.replace(url), 360);
+  redirectTimer = setTimeout(() => {
+    redirectTimer = 0;
+    try {
+      location.replace(url.href);
+      recoveryTimer = setTimeout(cancelTransition, 2200);
+    } catch {
+      cancelTransition();
+    }
+  }, 360);
 }
 
 export function createFrameMonitor() {
@@ -42,15 +81,17 @@ export function createFrameMonitor() {
   function isSlow(now) {
     start ??= now;
     if (now - start < warmup) return false;
-    windowStart ??= now;
-    const elapsed = now - windowStart;
-    if (elapsed < windowDuration) {
-      frames++;
+    if (windowStart === undefined) {
+      windowStart = now;
+      frames = 0;
       return false;
     }
+    const elapsed = now - windowStart;
+    frames++;
+    if (elapsed < windowDuration) return false;
     slowWindows = frames * 1000 / elapsed < minimumFps ? slowWindows + 1 : 0;
     windowStart = now;
-    frames = 1;
+    frames = 0;
     return slowWindows >= 2;
   }
 
