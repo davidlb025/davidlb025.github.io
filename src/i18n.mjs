@@ -70,7 +70,6 @@ export const messages = [
   ["Ver web promocional", "Visita el web promocional", "Visit promotional site"],
   ["Jugar a Salto Postal", "Juga a Salto Postal", "Play Salto Postal"],
   ["Ver código", "Veure el codi", "View source"],
-  ["Dos personajes sobre plataformas frente al escáner de entrega de Salto Postal.", "Dos personatges sobre plataformes davant de l'escàner de lliurament de Salto Postal.", "Two characters on platforms in front of the delivery scanner in Salto Postal."],
   ["Apartados de Trayectoria", "Seccions de Trajectòria", "Journey sections"],
   ["Estudios", "Estudis", "Education"],
   ["Trabajo", "Feina", "Work"],

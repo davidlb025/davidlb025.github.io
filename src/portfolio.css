@@ -280,17 +280,10 @@
   mask-image: radial-gradient(ellipse at center, #000, transparent 80%);
 }
 .project-figure--circuit { overflow: visible; align-items: stretch; justify-items: stretch; }
-.roman-arena {
+.roman-arena, .postal-parcel {
   inline-size: min(68%, 23rem);
   stroke: var(--prism-rim);
   filter: drop-shadow(0 14px 15px color-mix(in srgb, var(--prism-far) 45%, transparent));
-}
-.project-figure--postal img {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
 }
 .project-viewer .project-figure[inert] {
   pointer-events: none;
@@ -918,7 +911,7 @@
   background: radial-gradient(ellipse at 50% 40%, var(--prism-near), var(--project-surface) 73%);
 }
 [data-theme] .circuit-demo { border-radius: inherit; }
-[data-theme] .project-figure--coliseo::after {
+[data-theme] :is(.project-figure--coliseo, .project-figure--postal)::after {
   content: "";
   position: absolute;
   inset: 14% 12%;
@@ -928,16 +921,12 @@
   transform: rotateX(66deg) translateZ(-1px);
   z-index: -1;
 }
-[data-content-motion] .project-figure[data-in-view] .roman-arena {
+[data-content-motion] .project-figure[data-in-view] :is(.roman-arena, .postal-parcel) {
   animation: arise 480ms var(--ease-out) both;
-}
-[data-content-motion] .project-figure--postal[data-in-view] img {
-  animation: frame-game 1.2s var(--ease-out) both;
 }
 @keyframes arise {
   from { transform: translateY(9%) scale(.94); opacity: 0; }
 }
-@keyframes frame-game { from { transform: scale(1.07); } }
 [data-theme] .chapter-link.project-cta, [data-theme] .email-link {
   padding: 10px 18px;
   border: 1px solid transparent;

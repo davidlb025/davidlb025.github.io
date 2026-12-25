@@ -451,9 +451,29 @@
                   </div>
                 </div>
                 <!-- visual-only:start -->
-                <div class="project-figure project-figure--postal">
-                  <img src="./media/proyectos/salto-postal.webp" width="1000" height="800" loading="lazy" decoding="async"
-                       alt="Dos personajes sobre plataformas frente al escáner de entrega de Salto Postal.">
+                <div class="project-figure project-figure--postal" aria-hidden="true">
+                  <svg class="postal-parcel" viewBox="0 0 320 260" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.5" fill="none">
+                    <defs>
+                      <linearGradient id="parcel-lid" x2="1" y2="1">
+                        <stop stop-color="var(--prism-cap)"/>
+                        <stop offset="1" stop-color="var(--prism-near)"/>
+                      </linearGradient>
+                    </defs>
+                    <path d="M40 77 160 17 280 77 160 137Z" fill="url(#parcel-lid)"/>
+                    <path d="M40 77 160 137V243L40 183Z" fill="var(--project-surface-raised)"/>
+                    <path d="M280 77 160 137V243L280 183Z" fill="var(--prism-far)"/>
+                    <path d="M85 99.5 205 39.5 235 54.5 115 114.5Z" fill="var(--prism-cap)"/>
+                    <path d="M85 99.5V134l7-1 8 8 8-1 7 9v-34.5Z" fill="var(--prism-cap)"/>
+                    <path d="M100 107 220 47" stroke="currentColor"/>
+                    <g transform="matrix(1 .5 0 1 54 133)">
+                      <rect width="56" height="43" rx="3" fill="var(--project-surface)"/>
+                      <path d="M8 9h20M8 15h34M8 24v11m4-11v11m9-11v11m6-11v11m8-11v11m4-11v11m9-11v11" stroke="currentColor"/>
+                      <path d="M16 24v11m15-11v11m13-11v11" stroke-width="3"/>
+                    </g>
+                    <g transform="matrix(1 -.5 0 1 191 146)" stroke="currentColor" stroke-width="3">
+                      <path d="M0 49h58M15 40V4m-10 11L15 4l10 11M43 40V4m-10 11L43 4l10 11"/>
+                    </g>
+                  </svg>
                 </div>
                 <!-- visual-only:end -->
               </article>
